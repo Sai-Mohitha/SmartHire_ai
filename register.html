@@ -4,622 +4,199 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Create Account - SmartHire AI</title>
+  <link rel="stylesheet" href="style.css" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* The register page uses the exact same modal/card classes from style.css.
+       This page-level wrapper only provides the centered backdrop and a wider
+       max-width to accommodate the extra fields — everything else inherits
+       from the shared stylesheet so it is a visual twin of the login modal. */
 
-    body {
+    body.register-page {
       min-height: 100vh;
-      background: radial-gradient(ellipse at 20% 50%, #1a0a3e 0%, #0a0a1f 40%, #080820 100%);
+      background-color: var(--bg);
+      background-image: var(--gradient-bg);
+      background-attachment: fixed;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
       padding: 24px 16px;
     }
 
-    /* ── Card ─────────────────────────────────────────────── */
-    .card {
-      width: 100%;
-      max-width: 640px;
-      background: rgba(18, 12, 48, 0.85);
-      border: 1px solid rgba(160, 120, 255, 0.25);
-      border-radius: 20px;
-      padding: 40px 44px 36px;
+    /* The overlay is shown directly (not toggled) and always visible */
+    .register-page .modal-overlay {
+      display: flex;
       position: relative;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
-    }
-
-    /* Close button */
-    .close-btn {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(255,255,255,0.06);
-      color: rgba(255,255,255,0.7);
-      font-size: 1.1rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s;
-      line-height: 1;
-      text-decoration: none;
-    }
-    .close-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
-
-    /* ── Header ───────────────────────────────────────────── */
-    .card-header {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-    .card-header h1 {
-      font-size: 1.9rem;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: -0.3px;
-      margin-bottom: 7px;
-    }
-    .card-header p {
-      font-size: 0.92rem;
-      color: rgba(255,255,255,0.48);
-    }
-
-    /* ── Form layout ──────────────────────────────────────── */
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-
-    .field { margin-bottom: 18px; }
-    .field:last-of-type { margin-bottom: 0; }
-
-    label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: rgba(255,255,255,0.78);
-      margin-bottom: 8px;
-    }
-
-    /* ── Input wrapper ────────────────────────────────────── */
-    .inp-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .inp-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 20px;
-      height: 20px;
-      color: rgba(160,120,255,0.7);
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-    }
-    .inp-icon svg { width: 18px; height: 18px; fill: currentColor; }
-
-    .inp-wrap input,
-    .inp-wrap select {
-      width: 100%;
-      height: 52px;
-      background: rgba(255,255,255,0.06);
-      border: 1.5px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      padding: 0 48px 0 44px;
-      font-size: 0.92rem;
-      color: #fff;
-      outline: none;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    .inp-wrap select { cursor: pointer; }
-    .inp-wrap input::placeholder { color: rgba(255,255,255,0.28); }
-    .inp-wrap input:focus,
-    .inp-wrap select:focus {
-      border-color: rgba(139,92,246,0.7);
-      background: rgba(139,92,246,0.08);
-      box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
-    }
-    /* select option color */
-    .inp-wrap select option { background: #1a1240; color: #fff; }
-
-    /* Eye button */
-    .eye-btn {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
       background: transparent;
-      border: none;
-      cursor: pointer;
-      color: rgba(255,255,255,0.4);
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.2s;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      z-index: auto;
+      padding: 0;
     }
-    .eye-btn:hover { color: rgba(139,92,246,0.9); }
-    .eye-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-    /* Caret for select */
-    .caret {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: rgba(255,255,255,0.4);
-      pointer-events: none;
+    /* Slightly wider than login (420px) to fit two-column rows comfortably */
+    .register-page .modal {
+      max-width: 460px;
     }
-    .caret svg { width: 20px; height: 20px; fill: currentColor; display: block; }
 
-    /* Send OTP button inside email field */
-    .send-otp-btn {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      height: 38px;
-      padding: 0 14px;
-      background: rgba(139,92,246,0.2);
-      border: 1px solid rgba(139,92,246,0.4);
-      border-radius: 8px;
-      color: #c4b5fd;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .send-otp-btn:hover { background: rgba(139,92,246,0.35); }
-    .send-otp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    /* when send-otp-btn present, push input padding */
-    .inp-wrap.has-otp-btn input { padding-right: 112px; }
-
-    /* ── OTP input (hidden until code sent) ───────────────── */
-    .otp-field { display: none; margin-top: 10px; }
-    .otp-field.show { display: block; }
-
-    /* ── Strength bar ─────────────────────────────────────── */
-    .strength-row {
-      display: flex;
-      gap: 6px;
-      margin: 10px 0 5px;
-      align-items: center;
-    }
-    .strength-segs {
-      display: flex;
-      gap: 6px;
-      flex: 1;
-    }
-    .str-seg {
-      flex: 1;
-      height: 4px;
-      border-radius: 2px;
-      background: rgba(255,255,255,0.12);
-      transition: background 0.3s;
-    }
-    .strength-label {
-      font-size: 0.78rem;
-      color: rgba(255,255,255,0.45);
-      white-space: nowrap;
-    }
-    .strength-label b { font-weight: 700; }
-    .strength-label b.weak   { color: #f87171; }
-    .strength-label b.fair   { color: #fb923c; }
-    .strength-label b.good   { color: #facc15; }
-    .strength-label b.strong { color: #4ade80; }
-
-    /* ── Requirements box ─────────────────────────────────── */
-    .req-box {
-      background: rgba(99,60,200,0.1);
-      border: 1.5px solid rgba(139,92,246,0.3);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-    }
-    .req-box h4 {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #a78bfa;
-      margin-bottom: 12px;
-    }
-    .req-grid {
+    /* Two-column row for name + identifier */
+    .rp-row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      row-gap: 9px;
-      column-gap: 16px;
+      gap: 14px;
     }
-    .req-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.81rem;
-      color: rgba(255,255,255,0.5);
-      transition: color 0.2s;
-    }
-    .req-item svg {
-      width: 18px;
-      height: 18px;
-      fill: rgba(255,255,255,0.2);
-      flex-shrink: 0;
-      transition: fill 0.2s;
-    }
-    .req-item.valid { color: rgba(255,255,255,0.85); }
-    .req-item.valid svg { fill: #a78bfa; }
+    .rp-row-2 .field-row { margin-bottom: 0; }
 
-    /* ── Terms ────────────────────────────────────────────── */
-    .terms {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-    .terms input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-      accent-color: #7c3aed;
-      cursor: pointer;
-      border-radius: 4px;
-    }
-    .terms label {
-      font-size: 0.84rem;
-      color: rgba(255,255,255,0.55);
-      cursor: pointer;
-      font-weight: 400;
-      margin-bottom: 0;
-    }
-    .terms label a {
-      color: rgba(255,255,255,0.85);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .terms label a:hover { text-decoration: underline; }
-
-    /* ── Feedback ─────────────────────────────────────────── */
-    .feedback {
-      font-size: 0.83rem;
-      min-height: 1.1em;
-      margin-bottom: 14px;
-      text-align: center;
-    }
-    .feedback.error   { color: #f87171; }
-    .feedback.success { color: #4ade80; }
-
-    /* ── Submit button ────────────────────────────────────── */
-    .submit-btn {
-      width: 100%;
-      height: 52px;
-      background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 50%, #9333ea 100%);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      letter-spacing: 0.2px;
-      box-shadow: 0 4px 20px rgba(124,58,237,0.45);
-      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
-    }
-    .submit-btn:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 28px rgba(124,58,237,0.55);
-    }
-    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-
-    /* Spinner */
-    .btn-spinner {
-      display: none;
-      width: 18px; height: 18px;
-      border: 2px solid rgba(255,255,255,0.25);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── Divider ──────────────────────────────────────────── */
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 20px 0;
-      color: rgba(255,255,255,0.3);
-      font-size: 0.82rem;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: rgba(255,255,255,0.1);
-    }
-
-    /* ── Google button ────────────────────────────────────── */
-    .google-btn {
-      width: 100%;
-      height: 52px;
-      background: #fff;
-      border: none;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #1e293b;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      text-decoration: none;
-      transition: opacity 0.2s, box-shadow 0.2s;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
-    }
-    .google-btn:hover { opacity: 0.94; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
-
-    /* ── Sign in link ─────────────────────────────────────── */
-    .signin-link {
-      text-align: center;
-      margin-top: 22px;
-      font-size: 0.88rem;
-      color: rgba(255,255,255,0.42);
-    }
-    .signin-link a {
-      color: #a78bfa;
-      font-weight: 700;
-      text-decoration: none;
-      margin-left: 4px;
-    }
-    .signin-link a:hover { text-decoration: underline; }
-
-    /* ── Toast ────────────────────────────────────────────── */
-    .toast {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      background: #1e1b4b;
-      border: 1px solid rgba(139,92,246,0.4);
-      color: #e0d4ff;
-      padding: 13px 22px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
-      z-index: 9999;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.25s, transform 0.25s;
-      pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    /* ── Responsive ───────────────────────────────────────── */
-    @media (max-width: 580px) {
-      .card { padding: 28px 22px 28px; }
-      .row-2 { grid-template-columns: 1fr; gap: 0; }
-      .row-2 .field { margin-bottom: 18px; }
-      .req-grid { grid-template-columns: 1fr; }
+    @media (max-width: 480px) {
+      .rp-row-2 { grid-template-columns: 1fr; gap: 14px; }
+      .register-page .modal { padding: 22px; }
     }
   </style>
 </head>
-<body>
+<body class="register-page">
 
-  <div class="card">
+  <!-- ============ REGISTRATION MODAL (twin of login modal) ============ -->
+  <div class="modal-overlay">
+    <div class="modal card">
 
-    <!-- Close -->
-    <a href="index.html" class="close-btn" title="Back to home">✕</a>
+      <a href="index.html" class="modal-close" aria-label="Back to home">✕</a>
 
-    <!-- Header -->
-    <div class="card-header">
-      <h1>Create Account</h1>
-      <p>Join SmartHire AI and start your smarter interview journey.</p>
-    </div>
+      <h2>Create your account</h2>
+      <p class="modal-sub">Register to access your SmartHire AI dashboard.</p>
 
-    <form id="registerForm" onsubmit="return handleRegister(event)" novalidate>
+      <form id="loginForm" onsubmit="return handleRegister(event)">
 
-      <!-- Row 1: Full Name + Email or Phone -->
-      <div class="row-2">
-        <div class="field">
-          <label for="rpName">Full Name</label>
-          <div class="inp-wrap">
-            <span class="inp-icon">
-              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-            </span>
-            <input type="text" id="rpName" placeholder="Enter your full name" autocomplete="name" />
-          </div>
+        <!-- Full Name -->
+        <div class="field-row">
+          <label for="rpName">Name</label>
+          <input type="text" id="rpName" placeholder="e.g. Mohitha" />
         </div>
 
-        <div class="field">
+        <!-- Email or Phone Number with Send OTP button -->
+        <div class="field-row">
           <label for="rpIdentifier">Email or Phone Number</label>
-          <div class="inp-wrap has-otp-btn">
-            <span class="inp-icon">
-              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-            </span>
-            <input type="text" id="rpIdentifier" placeholder="you@example.com or +91 98765 43210" autocomplete="email" />
-            <button type="button" class="send-otp-btn" id="sendOtpBtn" onclick="handleSendOtp()">
-              <span class="btn-text">Send Code</span>
-              <span class="btn-spinner" style="width:12px;height:12px;border-width:2px;border-color:rgba(196,181,253,0.2);border-top-color:#c4b5fd;"></span>
+          <div class="input-with-btn">
+            <input type="text" id="rpIdentifier" placeholder="you@example.com or +91 98765 43210" required />
+            <button type="button" class="btn btn-secondary btn-sm" id="sendOtpBtn" onclick="handleSendOtp()">
+              <span class="btn-text">Send OTP</span>
+              <span class="btn-spinner" style="display:none;"></span>
             </button>
           </div>
-          <!-- OTP input appears after Send Code -->
-          <div class="otp-field" id="otpField">
-            <div class="inp-wrap" style="margin-top:0;">
-              <span class="inp-icon">
-                <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-              </span>
-              <input type="text" id="rpOtp" maxlength="6" placeholder="Enter 6-digit verification code" inputmode="numeric" />
-            </div>
+        </div>
+
+        <!-- OTP input (shown after Send OTP) -->
+        <div class="field-row" id="otpField" style="display:none;">
+          <label for="rpOtp">Enter 6-digit OTP</label>
+          <input type="text" id="rpOtp" maxlength="6" placeholder="123456" inputmode="numeric" />
+        </div>
+
+        <!-- Password -->
+        <div class="field-row">
+          <label for="rpPassword">Password</label>
+          <div class="input-with-icon">
+            <input type="password" id="rpPassword" placeholder="Enter your password" oninput="onPwInput(this.value)" required />
+            <button type="button" class="toggle-password" id="togglePwBtn" onclick="togglePasswordVisibility('rpPassword','togglePwBtn')" aria-label="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" style="display:none;"><path d="M12 7c2.8 0 5 2.2 5 5 0 .6-.1 1.1-.3 1.6l3 3c1.6-1.3 2.8-2.9 3.3-4.6-1.7-4.4-6-7.5-11-7.5-1.4 0-2.7.3-4 .7l2.2 2.2C10.9 7.1 11.4 7 12 7zM2 4.3l2.7 2.7C3 8.4 1.7 10.1 1 12c1.7 4.4 6 7.5 11 7.5 1.5 0 3-.3 4.3-.8L19 21.3 20.3 20 3.3 3 2 4.3z"/></svg>
+            </button>
           </div>
         </div>
-      </div>
 
-      <!-- Password -->
-      <div class="field">
-        <label for="rpPassword">Password</label>
-        <div class="inp-wrap">
-          <span class="inp-icon">
-            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-          </span>
-          <input type="password" id="rpPassword" placeholder="Create a strong password" autocomplete="new-password" oninput="onPasswordInput(this.value)" />
-          <button type="button" class="eye-btn" id="eyePw" onclick="toggleEye('rpPassword','eyePw')">
-            <svg class="eye-show" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-            <svg class="eye-hide" viewBox="0 0 24 24" style="display:none"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-          </button>
-        </div>
-        <!-- Strength bar -->
-        <div class="strength-row">
-          <div class="strength-segs">
-            <div class="str-seg" id="seg1"></div>
-            <div class="str-seg" id="seg2"></div>
-            <div class="str-seg" id="seg3"></div>
-            <div class="str-seg" id="seg4"></div>
-            <div class="str-seg" id="seg5"></div>
+        <!-- Live password validation checklist -->
+        <ul class="pw-checklist" id="pwChecklist">
+          <li data-rule="length">At least 8 characters</li>
+          <li data-rule="upper">One uppercase letter</li>
+          <li data-rule="lower">One lowercase letter</li>
+          <li data-rule="number">One number</li>
+          <li data-rule="special">One special character</li>
+        </ul>
+
+        <!-- Confirm Password -->
+        <div class="field-row">
+          <label for="rpConfirm">Confirm Password</label>
+          <div class="input-with-icon">
+            <input type="password" id="rpConfirm" placeholder="Re-enter your password" />
+            <button type="button" class="toggle-password" id="toggleConfirmBtn" onclick="togglePasswordVisibility('rpConfirm','toggleConfirmBtn')" aria-label="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" style="display:none;"><path d="M12 7c2.8 0 5 2.2 5 5 0 .6-.1 1.1-.3 1.6l3 3c1.6-1.3 2.8-2.9 3.3-4.6-1.7-4.4-6-7.5-11-7.5-1.4 0-2.7.3-4 .7l2.2 2.2C10.9 7.1 11.4 7 12 7zM2 4.3l2.7 2.7C3 8.4 1.7 10.1 1 12c1.7 4.4 6 7.5 11 7.5 1.5 0 3-.3 4.3-.8L19 21.3 20.3 20 3.3 3 2 4.3z"/></svg>
+            </button>
           </div>
-          <div class="strength-label" id="strengthLabel">Password strength: <b class="weak">Weak</b></div>
         </div>
-      </div>
 
-      <!-- Confirm Password -->
-      <div class="field">
-        <label for="rpConfirm">Confirm Password</label>
-        <div class="inp-wrap">
-          <span class="inp-icon">
-            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-          </span>
-          <input type="password" id="rpConfirm" placeholder="Confirm your password" autocomplete="new-password" />
-          <button type="button" class="eye-btn" id="eyeConfirm" onclick="toggleEye('rpConfirm','eyeConfirm')">
-            <svg class="eye-show" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-            <svg class="eye-hide" viewBox="0 0 24 24" style="display:none"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Select Role -->
-      <div class="field">
-        <label for="rpRole">Select Role</label>
-        <div class="inp-wrap">
-          <span class="inp-icon">
-            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4.18L19 8.3V11c0 4.52-3.1 8.76-7 9.93C8.1 19.76 5 15.52 5 11V8.3L12 5.18z"/></svg>
-          </span>
+        <!-- Role -->
+        <div class="field-row">
+          <label for="rpRole">Role</label>
           <select id="rpRole">
-            <option value="" disabled selected>Choose your role</option>
+            <option value="" disabled selected>Select your role</option>
             <option value="CANDIDATE">Candidate</option>
             <option value="RECRUITER">Recruiter</option>
             <option value="ADMIN">Admin</option>
           </select>
-          <span class="caret">
-            <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
-          </span>
         </div>
-      </div>
 
-      <!-- Password requirements box -->
-      <div class="req-box">
-        <h4>Password must include:</h4>
-        <div class="req-grid">
-          <div class="req-item" id="req-length">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-            At least 8 characters
-          </div>
-          <div class="req-item" id="req-lower">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-            One lowercase letter
-          </div>
-          <div class="req-item" id="req-upper">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-            One uppercase letter
-          </div>
-          <div class="req-item" id="req-special">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-            One special character
-          </div>
-          <div class="req-item" id="req-number">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-            One number
-          </div>
+        <!-- Terms checkbox -->
+        <div class="field-row" style="display:flex; align-items:center; gap:10px; margin-bottom:0;">
+          <input type="checkbox" id="rpTerms" style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer; flex-shrink:0;" />
+          <label for="rpTerms" style="margin-bottom:0; font-weight:400; font-size:0.85rem; color:var(--text-muted);">
+            I agree to the <a href="#" style="color:var(--primary-light); font-weight:600;">Terms of Service</a> and <a href="#" style="color:var(--primary-light); font-weight:600;">Privacy Policy</a>
+          </label>
         </div>
-      </div>
 
-      <!-- Terms -->
-      <div class="terms">
-        <input type="checkbox" id="rpTerms" />
-        <label for="rpTerms">
-          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
-        </label>
-      </div>
+        <p class="form-feedback" id="rpFeedback"></p>
 
-      <!-- Feedback -->
-      <p class="feedback" id="rpFeedback"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="rpSubmitBtn">
+          <span class="btn-text">Register & Continue</span>
+          <span class="btn-spinner" style="display:none;"></span>
+        </button>
+      </form>
 
-      <!-- Submit -->
-      <button type="submit" class="submit-btn" id="rpSubmitBtn">
-        <span class="btn-text">Create Account</span>
-        <span class="btn-spinner"></span>
-      </button>
+      <div class="auth-divider"><span>or</span></div>
 
-      <!-- Divider -->
-      <div class="divider">or continue with</div>
-
-      <!-- Google -->
-      <a href="/api/auth/google" class="google-btn">
-        <svg width="20" height="20" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
-        </svg>
+      <a href="/api/auth/google" class="btn btn-google btn-block">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
         Continue with Google
       </a>
 
-      <!-- Sign in -->
-      <p class="signin-link">
-        Already have an account?
-        <a href="index.html" onclick="sessionStorage.setItem('openLogin','1')">Login</a>
+      <p class="auth-toggle">
+        Already have an account? <a href="index.html" onclick="sessionStorage.setItem('openLogin','1')">Login</a>
       </p>
-
-    </form>
+    </div>
   </div>
-
-  <div class="toast" id="rpToast"></div>
 
   <script>
     const API_BASE = "/api";
-    const STORAGE_KEYS = { userId:"smartHireUserId", username:"smartHireUsername", role:"smartHireRole", loggedIn:"smartHireLoggedIn" };
+    const STORAGE_KEYS = {
+      userId: "smartHireUserId",
+      username: "smartHireUsername",
+      role: "smartHireRole",
+      loggedIn: "smartHireLoggedIn",
+    };
 
-    /* ── Toast ─────────────────────────────────────── */
-    function toast(msg) {
-      const el = document.getElementById("rpToast");
+    /* ── Toast (reuses the global showToast if available) ─── */
+    function rpToast(msg) {
+      if (typeof showToast === "function") { showToast(msg); return; }
+      // Fallback if script.js not loaded
+      let el = document.getElementById("rpToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "rpToast";
+        el.style.cssText = "position:fixed;bottom:28px;right:28px;background:var(--surface-solid);border:1px solid var(--border-solid);color:var(--text);padding:13px 22px;border-radius:var(--radius-sm);font-size:0.9rem;font-weight:500;box-shadow:var(--shadow-lg);z-index:9999;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none;";
+        document.body.appendChild(el);
+      }
       el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 3500);
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
+      setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(10px)"; }, 3500);
     }
 
-    /* ── Feedback ──────────────────────────────────── */
-    function setFb(msg, type = "error") {
+    /* ── Feedback ─────────────────────────────────────────── */
+    function setFb(msg, type) {
       const el = document.getElementById("rpFeedback");
+      if (!el) return;
       el.textContent = msg;
-      el.className = "feedback " + type;
+      el.className = "form-feedback" + (type ? " " + type : "");
     }
 
-    /* ── Button loading ────────────────────────────── */
+    /* ── Button loading ───────────────────────────────────── */
     function setLoading(id, on) {
       const btn = document.getElementById(id);
       if (!btn) return;
@@ -630,58 +207,47 @@
       if (s) s.style.display = on ? "inline-block" : "none";
     }
 
-    /* ── Eye toggle ────────────────────────────────── */
-    function toggleEye(inputId, btnId) {
+    /* ── Password visibility toggle ───────────────────────── */
+    function togglePasswordVisibility(inputId, btnId) {
       const inp = document.getElementById(inputId);
       const btn = document.getElementById(btnId);
+      if (!inp || !btn) return;
       const hidden = inp.type === "password";
       inp.type = hidden ? "text" : "password";
-      btn.querySelector(".eye-show").style.display = hidden ? "none" : "";
-      btn.querySelector(".eye-hide").style.display = hidden ? "" : "none";
+      const eyeOpen = btn.querySelector(".eye-open");
+      const eyeClosed = btn.querySelector(".eye-closed");
+      if (eyeOpen) eyeOpen.style.display = hidden ? "none" : "";
+      if (eyeClosed) eyeClosed.style.display = hidden ? "" : "none";
     }
 
-    /* ── Password rules ────────────────────────────── */
+    /* ── Live password validation ─────────────────────────── */
     const RULES = {
       length:  p => p.length >= 8,
       upper:   p => /[A-Z]/.test(p),
       lower:   p => /[a-z]/.test(p),
       number:  p => /[0-9]/.test(p),
-      special: p => /[!@#$%^&*()\-_=+[\]{};:'",.<>/?\\|`~]/.test(p),
+      special: p => /[!@#$%^&*()_+\-=[\]{};:'",<>./?\\|`~]/.test(p),
     };
 
-    const SEG_COLORS = { 1:"#f87171", 2:"#fb923c", 3:"#facc15", 4:"#86efac", 5:"#4ade80" };
-    const STR_LABELS = { 0:"", 1:'<b class="weak">Weak</b>', 2:'<b class="fair">Fair</b>', 3:'<b class="good">Good</b>', 4:'<b class="good">Good</b>', 5:'<b class="strong">Strong</b>' };
-
-    function onPasswordInput(pw) {
-      const score = Object.values(RULES).filter(fn => fn(pw)).length;
-
-      // Requirements
-      const map = { "req-length":"length","req-upper":"upper","req-lower":"lower","req-number":"number","req-special":"special" };
-      Object.entries(map).forEach(([id, rule]) => {
-        document.getElementById(id)?.classList.toggle("valid", RULES[rule](pw));
+    function onPwInput(pw) {
+      const checklist = document.getElementById("pwChecklist");
+      if (!checklist) return;
+      checklist.querySelectorAll("li").forEach(li => {
+        const rule = li.getAttribute("data-rule");
+        li.classList.toggle("valid", !!RULES[rule](pw));
       });
-
-      // Strength segs
-      [1,2,3,4,5].forEach(i => {
-        const s = document.getElementById("seg"+i);
-        if (s) s.style.background = score >= i ? SEG_COLORS[score] : "rgba(255,255,255,0.12)";
-      });
-
-      // Label
-      const lbl = document.getElementById("strengthLabel");
-      if (lbl) lbl.innerHTML = "Password strength: " + (pw ? STR_LABELS[score] || STR_LABELS[1] : '<b class="weak">Weak</b>');
     }
 
-    /* ── Send OTP ──────────────────────────────────── */
+    /* ── Send OTP ─────────────────────────────────────────── */
     async function handleSendOtp() {
       const identifier = document.getElementById("rpIdentifier").value.trim();
-      if (!identifier) { setFb("Please enter your email or phone number first."); return; }
+      if (!identifier) { setFb("Please enter your email or phone number first.", "error"); return; }
 
       setLoading("sendOtpBtn", true);
       setFb("", "");
 
       try {
-        const res  = await fetch(API_BASE + "/auth/send-otp", {
+        const res = await fetch(API_BASE + "/auth/send-otp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -689,16 +255,23 @@
         });
         const data = await res.json();
 
-        if (!res.ok || !data.success) { setFb(data.message || "Failed to send code."); return; }
+        if (!res.ok || !data.success) {
+          setFb(data.message || "Failed to send OTP.", "error");
+          return;
+        }
 
-        document.getElementById("otpField").classList.add("show");
-        setFb("Verification code sent! Check your " + (data.channel || "email") + ".", "success");
-        toast("OTP sent to " + identifier);
-      } catch { setFb("Network error. Is the backend running?"); }
-      finally { setLoading("sendOtpBtn", false); }
+        const otpField = document.getElementById("otpField");
+        if (otpField) otpField.style.display = "";
+        setFb("Verification code sent to your " + (data.channel || "email") + ".", "success");
+        rpToast("OTP sent to " + identifier);
+      } catch {
+        setFb("Network error. Is the backend running?", "error");
+      } finally {
+        setLoading("sendOtpBtn", false);
+      }
     }
 
-    /* ── Register ──────────────────────────────────── */
+    /* ── Register ─────────────────────────────────────────── */
     async function handleRegister(e) {
       e.preventDefault();
       setFb("", "");
@@ -710,59 +283,70 @@
       const confirm    = document.getElementById("rpConfirm").value;
       const role       = document.getElementById("rpRole").value;
       const terms      = document.getElementById("rpTerms").checked;
-      const otpVisible = document.getElementById("otpField").classList.contains("show");
+      const otpShown   = document.getElementById("otpField").style.display !== "none";
 
-      if (!name)       { setFb("Please enter your full name."); return false; }
-      if (!identifier) { setFb("Please enter your email or phone number."); return false; }
-      if (!otpVisible) { setFb("Please click Send Code to verify your email or phone first."); return false; }
-      if (!otp || otp.length !== 6) { setFb("Please enter the 6-digit code sent to you."); return false; }
-      if (!role)       { setFb("Please select your role."); return false; }
+      if (!name)       { setFb("Please enter your name.", "error"); return false; }
+      if (!identifier) { setFb("Please enter your email or phone number.", "error"); return false; }
+      if (!otpShown)   { setFb("Please click Send OTP to verify your email or phone first.", "error"); return false; }
+      if (!otp || otp.length !== 6) { setFb("Please enter the 6-digit OTP sent to you.", "error"); return false; }
 
-      const failed = Object.entries(RULES).filter(([,fn]) => !fn(password));
-      if (failed.length) { setFb("Password does not meet all requirements."); return false; }
-      if (password !== confirm) { setFb("Passwords do not match."); return false; }
-      if (!terms) { setFb("Please agree to the Terms of Service and Privacy Policy."); return false; }
+      const failed = Object.entries(RULES).filter(([, fn]) => !fn(password));
+      if (failed.length) { setFb("Password does not meet all requirements.", "error"); return false; }
+
+      if (password !== confirm) { setFb("Passwords do not match.", "error"); return false; }
+      if (!role)       { setFb("Please select your role.", "error"); return false; }
+      if (!terms)      { setFb("Please agree to the Terms of Service and Privacy Policy.", "error"); return false; }
 
       setLoading("rpSubmitBtn", true);
 
       try {
         // 1. Verify OTP
         const vr = await fetch(API_BASE + "/auth/verify-otp", {
-          method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({ identifier, code: otp, purpose: "REGISTER" }),
         });
         const vd = await vr.json();
-        if (!vr.ok || !vd.success) { setFb(vd.message || "Invalid or expired code."); return false; }
+        if (!vr.ok || !vd.success) {
+          setFb(vd.message || "Invalid or expired verification code.", "error");
+          return false;
+        }
 
         // 2. Register
         const rr = await fetch(API_BASE + "/auth/register", {
-          method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({ name, identifier, password, confirmPassword: confirm, role }),
         });
         const rd = await rr.json();
-        if (!rr.ok || !rd.success) { setFb(rd.message || "Registration failed."); return false; }
+        if (!rr.ok || !rd.success) {
+          setFb(rd.message || "Registration failed.", "error");
+          return false;
+        }
 
-        Object.entries({ [STORAGE_KEYS.userId]: String(rd.user.id), [STORAGE_KEYS.username]: rd.user.name, [STORAGE_KEYS.role]: rd.user.role.toLowerCase(), [STORAGE_KEYS.loggedIn]: "true" })
-          .forEach(([k,v]) => localStorage.setItem(k,v));
+        localStorage.setItem(STORAGE_KEYS.userId, String(rd.user.id));
+        localStorage.setItem(STORAGE_KEYS.username, rd.user.name);
+        localStorage.setItem(STORAGE_KEYS.role, rd.user.role.toLowerCase());
+        localStorage.setItem(STORAGE_KEYS.loggedIn, "true");
 
-        toast("Welcome to SmartHire AI, " + rd.user.name + "!");
-        const map = { CANDIDATE:"candidate.html", RECRUITER:"recruiter.html", ADMIN:"admin.html" };
+        rpToast("Welcome to SmartHire AI, " + rd.user.name + "!");
+        const map = { CANDIDATE: "candidate.html", RECRUITER: "recruiter.html", ADMIN: "admin.html" };
         window.location.href = map[rd.user.role] || "index.html";
 
-      } catch { setFb("Network error. Is the backend running?"); }
-      finally { setLoading("rpSubmitBtn", false); }
+      } catch {
+        setFb("Network error. Is the backend running?", "error");
+      } finally {
+        setLoading("rpSubmitBtn", false);
+      }
 
       return false;
     }
 
-    // Auto-open login on Google auth error
-    const p = new URLSearchParams(window.location.search);
-    if (p.get("auth") === "error") toast("Google sign-in failed. Please try again.");
-
-    // Auto-open login if returning from "Sign in" link
-    if (sessionStorage.getItem("openLogin") === "1") {
-      sessionStorage.removeItem("openLogin");
-    }
+    // Google auth error notice
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth") === "error") rpToast("Google sign-in failed. Please try again.");
   </script>
 </body>
 </html>
