@@ -530,16 +530,18 @@ body.dark .about { background: rgba(167, 139, 250, 0.04); }
 .modal { width: 100%; max-width: 420px; position: relative; padding: 30px; }
 .modal:hover { transform: none; }
 .modal-close {
-  position: absolute; top: 14px; right: 14px;
+  position: absolute; top: 18px; right: 18px;
   background: var(--surface-2); border: 1px solid var(--border);
   color: var(--text);
-  width: 32px; height: 32px; border-radius: 50%;
-  cursor: pointer; font-size: 0.9rem;
-  transition: background 0.2s;
+  width: 34px; height: 34px; border-radius: 50%;
+  cursor: pointer; font-size: 1rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, border-color 0.2s;
+  z-index: 2;
 }
-.modal-close:hover { background: var(--surface); }
-.modal h2 { margin-bottom: 6px; font-size: 1.4rem; color: #fff; }
-.modal-sub { color: var(--text-muted); margin-bottom: 22px; font-size: 0.92rem; }
+.modal-close:hover { background: var(--surface); border-color: var(--border-solid); }
+.modal h2 { margin-bottom: 6px; font-size: 1.4rem; color: #fff; padding-right: 44px; }
+.modal-sub { color: var(--text-muted); margin-bottom: 22px; font-size: 0.92rem; padding-right: 44px; }
 #loginForm { display: flex; flex-direction: column; gap: 14px; }
 #loginForm label { font-size: 0.85rem; font-weight: 600; color: #fff; }
 #loginForm input, #loginForm select {
@@ -547,7 +549,18 @@ body.dark .about { background: rgba(167, 139, 250, 0.04); }
   background: var(--surface-2); color: #fff; font-family: inherit; font-size: 0.95rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-#loginForm input::placeholder, #loginForm select option { color: var(--text-muted); }
+#loginForm input::placeholder { color: var(--text-muted); }
+#loginForm select option {
+  background: #121028;
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+#loginForm select option:checked,
+#loginForm select option:hover {
+  background: rgba(124, 58, 237, 0.45);
+  color: #fff;
+}
 #loginForm input:focus, #loginForm select:focus {
   outline: none; border-color: var(--primary-light);
   box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
@@ -1179,8 +1192,8 @@ body.dark .ai-chip { color: var(--primary-light); }
   .modal { padding: 22px; }
 
   /* Chatbot mobile sizing */
-  .chat-window { width: calc(100vw - 32px); right: 16px; bottom: 135px; }
-  .chat-launcher { right: 16px; bottom: 75px; }
+  .chat-window { width: calc(100vw - 32px); right: 16px; bottom: 92px; }
+  .chat-launcher { right: 16px; bottom: 16px; }
   .chat-badge { right: 86px; bottom: 85px; }
 }
 
@@ -1204,7 +1217,7 @@ body.dark .ai-chip { color: var(--primary-light); }
 
 /* ---- Floating launcher button ---- */
 .chat-launcher {
-  position: fixed; bottom: 80px; right: 24px; z-index: 9999;
+  position: fixed; bottom: 24px; right: 24px; z-index: 1000;
   width: 60px; height: 60px; border: none; cursor: pointer;
   border-radius: 50%;
   background: var(--gradient-btn);
@@ -1237,7 +1250,7 @@ body.dark .ai-chip { color: var(--primary-light); }
 
 /* "Ask AI" badge above launcher */
 .chat-badge {
-  position: fixed; bottom: 90px; right: 94px; z-index: 9998;
+  position: fixed; bottom: 34px; right: 94px; z-index: 1000;
   background: var(--surface-solid);
   color: #fff;
   padding: 7px 14px; border-radius: 20px;
@@ -1258,7 +1271,7 @@ body.dark .ai-chip { color: var(--primary-light); }
 
 /* ---- Chat popup window ---- */
 .chat-window {
-  position: fixed; bottom: 140px; right: 24px; z-index: 9999;
+  position: fixed; bottom: 100px; right: 24px; z-index: 1000;
   width: 370px; height: 540px; max-height: calc(100vh - 130px);
   background: var(--surface-solid);
   border: 1px solid var(--border-solid);
