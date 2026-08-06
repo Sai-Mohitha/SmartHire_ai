@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account - SmartHire AI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    window.__ENV = {
+      SUPABASE_URL: "%VITE_SUPABASE_URL%",
+      SUPABASE_KEY: "%VITE_SUPABASE_ANON_KEY%"
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* ── Register page layout ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body.register-page {
+      min-height: 100vh;
+      background: #f0f2f7;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .rp-wrap {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+      max-width: 1100px;
+      margin: 0 auto;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.18);
+    }
+
+    /* ── LEFT PANEL ─────────────────────────────────────── */
+    .rp-left {
+      width: 380px;
+      flex-shrink: 0;
+      background: linear-gradient(160deg, #0a0e2e 0%, #0f1556 45%, #1a1a7a 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 40px 36px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rp-left::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .rp-left::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .rp-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      margin-bottom: 44px;
+      position: relative;
+      z-index: 1;
+    }
+    .rp-logo-icon {
+      width: 40px; height: 40px;
+      background: rgba(99,102,241,0.25);
+      border: 1.5px solid rgba(99,102,241,0.5);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rp-logo-icon svg { width: 22px; height: 22px; fill: #818cf8; }
+    .rp-logo-text { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .rp-logo-text span { color: #818cf8; }
+
+    .rp-headline {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+    .rp-headline h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .rp-headline h2 em {
+      font-style: normal;
+      color: #818cf8;
+    }
+    .rp-headline p {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.62);
+      line-height: 1.6;
+    }
+
+    .rp-illustration {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 16px -10px;
+    }
+    .rp-illustration img {
+      width: 100%;
+      max-width: 290px;
+      object-fit: contain;
+      border-radius: 16px;
+      filter: drop-shadow(0 12px 32px rgba(0,0,0,0.4));
+    }
+
+    .rp-features {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rp-feature {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .rp-feature-icon {
+      width: 38px; height: 38px;
+      flex-shrink: 0;
+      background: rgba(99,102,241,0.18);
+      border: 1px solid rgba(99,102,241,0.35);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rp-feature-icon svg { width: 18px; height: 18px; fill: #818cf8; }
+    .rp-feature span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.82);
+    }
+
+    /* ── RIGHT PANEL ─────────────────────────────────────── */
+    .rp-right {
+      flex: 1;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 48px 52px 40px;
+      overflow-y: auto;
+    }
+
+    .rp-form-head {
+      text-align: center;
+      margin-bottom: 32px;
+      width: 100%;
+    }
+    .rp-form-head h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .rp-form-head p {
+      font-size: 0.93rem;
+      color: #64748b;
+    }
+
+    .rp-form {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* Two-column row */
+    .rp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .rp-field {
+      margin-bottom: 18px;
+    }
+    .rp-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 7px;
+    }
+
+    /* Input wrapper with icon */
+    .rp-input-wrap {
+      position: relative;
+    }
+    .rp-input-wrap .rp-input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+      display: flex;
+    }
+    .rp-input-wrap .rp-input-icon svg { width: 18px; height: 18px; fill: currentColor; }
+    .rp-input-wrap input,
+    .rp-input-wrap select {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0 44px 0 42px;
+      font-size: 0.93rem;
+      color: #1e293b;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .rp-input-wrap select {
+      padding-right: 40px;
+      cursor: pointer;
+    }
+    .rp-input-wrap input:focus,
+    .rp-input-wrap select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    }
+    .rp-input-wrap input::placeholder { color: #94a3b8; }
+    .rp-input-wrap .rp-caret {
+      position: absolute;
+      right: 13px; top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #64748b;
+    }
+    .rp-input-wrap .rp-caret svg { width: 18px; height: 18px; fill: currentColor; }
+    .rp-input-wrap .rp-eye-btn {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .rp-input-wrap .rp-eye-btn:hover { color: #6366f1; }
+    .rp-input-wrap .rp-eye-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* Password strength bar */
+    .rp-strength-row {
+      display: flex;
+      gap: 5px;
+      margin: 8px 0 4px;
+    }
+    .rp-strength-seg {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: #e2e8f0;
+      transition: background 0.3s;
+    }
+    .rp-strength-label {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+    .rp-strength-label span { font-weight: 700; }
+    .rp-strength-label span.weak   { color: #ef4444; }
+    .rp-strength-label span.fair   { color: #f97316; }
+    .rp-strength-label span.good   { color: #eab308; }
+    .rp-strength-label span.strong { color: #22c55e; }
+
+    /* OTP row */
+    .rp-otp-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+    .rp-otp-row .rp-field { flex: 1; margin-bottom: 0; }
+    .rp-send-otp-btn {
+      height: 48px;
+      padding: 0 18px;
+      background: #f1f5f9;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #6366f1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, border-color 0.2s;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rp-send-otp-btn:hover { background: #e8eaf6; border-color: #6366f1; }
+    .rp-send-otp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Password requirements box */
+    .rp-pw-requirements {
+      background: #f0f4ff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .rp-pw-requirements h4 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #4f46e5;
+      margin-bottom: 10px;
+    }
+    .rp-pw-req-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+    .rp-pw-req-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      transition: color 0.2s;
+    }
+    .rp-pw-req-item svg {
+      width: 16px; height: 16px;
+      flex-shrink: 0;
+      fill: #cbd5e1;
+      transition: fill 0.2s;
+    }
+    .rp-pw-req-item.valid { color: #4f46e5; }
+    .rp-pw-req-item.valid svg { fill: #4f46e5; }
+
+    /* Terms checkbox */
+    .rp-terms {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .rp-terms input[type="checkbox"] {
+      width: 18px; height: 18px;
+      flex-shrink: 0;
+      accent-color: #6366f1;
+      cursor: pointer;
+      margin-top: 1px;
+    }
+    .rp-terms label {
+      font-size: 0.85rem;
+      color: #475569;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+    .rp-terms label a { color: #6366f1; font-weight: 600; text-decoration: none; }
+    .rp-terms label a:hover { text-decoration: underline; }
+
+    /* Create Account button */
+    .rp-submit-btn {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+    }
+    .rp-submit-btn:hover { opacity: 0.93; transform: translateY(-1px); }
+    .rp-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .rp-submit-btn .btn-spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* OR divider */
+    .rp-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .rp-divider::before, .rp-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+
+    /* Google button */
+    .rp-google-btn {
+      width: 100%;
+      height: 50px;
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-decoration: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .rp-google-btn:hover {
+      border-color: #c7d2fe;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    /* Sign in link */
+    .rp-signin-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.88rem;
+      color: #64748b;
+    }
+    .rp-signin-link a {
+      color: #6366f1;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .rp-signin-link a:hover { text-decoration: underline; }
+
+    /* Feedback */
+    .rp-feedback {
+      font-size: 0.84rem;
+      min-height: 1.1em;
+      margin-bottom: 12px;
+    }
+    .rp-feedback.error  { color: #ef4444; }
+    .rp-feedback.success { color: #22c55e; }
+
+    /* Toast */
+    .rp-toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: #1e293b;
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.22);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+    }
+    .rp-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* OTP field (hidden until Send Code clicked) */
+    .rp-otp-input-field { display: none; }
+    .rp-otp-input-field.visible { display: block; }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .rp-left { display: none; }
+      .rp-right { padding: 36px 28px 32px; }
+    }
+    @media (max-width: 520px) {
+      .rp-row { grid-template-columns: 1fr; }
+      .rp-right { padding: 28px 18px 24px; }
+      .rp-pw-req-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="register-page">
+
+  <div class="rp-wrap">
+
+    <!-- ════════════ LEFT PANEL ════════════ -->
+    <aside class="rp-left">
+      <a href="index.html" class="rp-logo">
+        <div class="rp-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        </div>
+        <span class="rp-logo-text">SmartHire <span>AI</span></span>
+      </a>
+
+      <div class="rp-headline">
+        <h2>Create your<br /><em>SmartHire AI</em><br />account</h2>
+        <p>Join thousands of candidates and recruiters using AI to make better hiring decisions.</p>
+      </div>
+
+      <div class="rp-illustration">
+        <img src="/ChatGPT_Image_Aug_6,_2026,_03_22_39_PM.png" alt="SmartHire AI illustration" />
+      </div>
+
+      <div class="rp-features">
+        <div class="rp-feature">
+          <div class="rp-feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+          </div>
+          <span>AI-Powered Mock Interviews</span>
+        </div>
+        <div class="rp-feature">
+          <div class="rp-feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+          </div>
+          <span>Smart Resume Analysis</span>
+        </div>
+        <div class="rp-feature">
+          <div class="rp-feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+          </div>
+          <span>Performance Analytics</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ════════════ RIGHT PANEL ════════════ -->
+    <main class="rp-right">
+      <div class="rp-form-head">
+        <h1>Create Account</h1>
+        <p>Fill in your details to get started</p>
+      </div>
+
+      <form class="rp-form" id="registerForm" onsubmit="return handleRegister(event)" novalidate>
+
+        <!-- Full Name + Role -->
+        <div class="rp-row">
+          <div class="rp-field">
+            <label for="rpName">Full Name</label>
+            <div class="rp-input-wrap">
+              <span class="rp-input-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              </span>
+              <input type="text" id="rpName" placeholder="Enter your full name" autocomplete="name" />
+            </div>
+          </div>
+          <div class="rp-field">
+            <label for="rpRole">Role</label>
+            <div class="rp-input-wrap">
+              <select id="rpRole">
+                <option value="" disabled selected>Select your role</option>
+                <option value="CANDIDATE">Candidate</option>
+                <option value="RECRUITER">Recruiter</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+              <span class="rp-caret">
+                <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email Address -->
+        <div class="rp-field">
+          <label for="rpEmail">Email Address</label>
+          <div class="rp-input-wrap">
+            <span class="rp-input-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </span>
+            <input type="email" id="rpEmail" placeholder="Enter your email address" autocomplete="email" />
+          </div>
+        </div>
+
+        <!-- OTP row (email OTP) -->
+        <div class="rp-otp-row" id="emailOtpRow">
+          <div class="rp-otp-input-field rp-field" id="emailOtpField">
+            <label for="rpEmailOtp">Email Verification Code</label>
+            <div class="rp-input-wrap">
+              <span class="rp-input-icon">
+                <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+              </span>
+              <input type="text" id="rpEmailOtp" maxlength="6" placeholder="6-digit code" inputmode="numeric" />
+            </div>
+          </div>
+          <button type="button" class="rp-send-otp-btn" id="sendEmailOtpBtn" onclick="handleRpSendOtp()">
+            <span class="btn-text">Send Code</span>
+            <span class="btn-spinner" style="display:none;width:14px;height:14px;border-width:2px;border-color:rgba(99,102,241,0.2);border-top-color:#6366f1;border-radius:50%;animation:spin 0.6s linear infinite;"></span>
+          </button>
+        </div>
+
+        <!-- Phone Number (optional) -->
+        <div class="rp-field">
+          <label for="rpPhone">Phone Number <span style="font-weight:400;color:#94a3b8;">(Optional)</span></label>
+          <div class="rp-input-wrap">
+            <span class="rp-input-icon">
+              <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            </span>
+            <input type="tel" id="rpPhone" placeholder="Enter your phone number" autocomplete="tel" />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="rp-field">
+          <label for="rpPassword">Password</label>
+          <div class="rp-input-wrap">
+            <span class="rp-input-icon">
+              <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            </span>
+            <input type="password" id="rpPassword" placeholder="Create a strong password" autocomplete="new-password" oninput="handleRpPasswordInput(this.value)" />
+            <button type="button" class="rp-eye-btn" id="rpTogglePw" onclick="rpToggleEye('rpPassword','rpTogglePw')" aria-label="Show password">
+              <svg class="eye-show" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" style="display:none;"><path d="M12 7c2.8 0 5 2.2 5 5 0 .6-.1 1.1-.3 1.6l3 3c1.6-1.3 2.8-2.9 3.3-4.6-1.7-4.4-6-7.5-11-7.5-1.4 0-2.7.3-4 .7l2.2 2.2C10.9 7.1 11.4 7 12 7zM2 4.3l2.7 2.7C3 8.4 1.7 10.1 1 12c1.7 4.4 6 7.5 11 7.5 1.5 0 3-.3 4.3-.8L19 21.3 20.3 20 3.3 3 2 4.3z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Strength bar + label -->
+        <div class="rp-strength-row" id="rpStrengthBar">
+          <div class="rp-strength-seg" id="rpSeg1"></div>
+          <div class="rp-strength-seg" id="rpSeg2"></div>
+          <div class="rp-strength-seg" id="rpSeg3"></div>
+          <div class="rp-strength-seg" id="rpSeg4"></div>
+        </div>
+        <div class="rp-strength-label" id="rpStrengthLabel">
+          Password strength: <span class="weak">Weak</span>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="rp-field">
+          <label for="rpConfirmPw">Confirm Password</label>
+          <div class="rp-input-wrap">
+            <span class="rp-input-icon">
+              <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            </span>
+            <input type="password" id="rpConfirmPw" placeholder="Confirm your password" autocomplete="new-password" />
+            <button type="button" class="rp-eye-btn" id="rpToggleConfirmPw" onclick="rpToggleEye('rpConfirmPw','rpToggleConfirmPw')" aria-label="Show password">
+              <svg class="eye-show" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+              <svg class="eye-hide" viewBox="0 0 24 24" style="display:none;"><path d="M12 7c2.8 0 5 2.2 5 5 0 .6-.1 1.1-.3 1.6l3 3c1.6-1.3 2.8-2.9 3.3-4.6-1.7-4.4-6-7.5-11-7.5-1.4 0-2.7.3-4 .7l2.2 2.2C10.9 7.1 11.4 7 12 7zM2 4.3l2.7 2.7C3 8.4 1.7 10.1 1 12c1.7 4.4 6 7.5 11 7.5 1.5 0 3-.3 4.3-.8L19 21.3 20.3 20 3.3 3 2 4.3z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Password requirements box -->
+        <div class="rp-pw-requirements">
+          <h4>Password must include:</h4>
+          <div class="rp-pw-req-grid">
+            <div class="rp-pw-req-item" id="req-length">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              At least 8 characters
+            </div>
+            <div class="rp-pw-req-item" id="req-lower">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              One lowercase letter
+            </div>
+            <div class="rp-pw-req-item" id="req-upper">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              One uppercase letter
+            </div>
+            <div class="rp-pw-req-item" id="req-special">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              One special character
+            </div>
+            <div class="rp-pw-req-item" id="req-number">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              One number
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <div class="rp-terms">
+          <input type="checkbox" id="rpTerms" />
+          <label for="rpTerms">
+            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+          </label>
+        </div>
+
+        <!-- Feedback -->
+        <p class="rp-feedback" id="rpFeedback"></p>
+
+        <!-- Submit -->
+        <button type="submit" class="rp-submit-btn" id="rpSubmitBtn">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-spinner" style="display:none;"></span>
+        </button>
+
+        <!-- Divider -->
+        <div class="rp-divider">OR</div>
+
+        <!-- Google -->
+        <a href="/api/auth/google" class="rp-google-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
+          </svg>
+          Continue with Google
+        </a>
+
+        <!-- Sign in link -->
+        <p class="rp-signin-link">
+          Already have an account? <a href="index.html" onclick="sessionStorage.setItem('openLogin','1'); return true;">Sign in</a>
+        </p>
+
+      </form>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="rp-toast" id="rpToast"></div>
+
+  <script>
+    /* ── Helpers ─────────────────────────────────────────── */
+    const API_BASE = "/api";
+    const STORAGE_KEYS = {
+      userId:   "smartHireUserId",
+      username: "smartHireUsername",
+      role:     "smartHireRole",
+      loggedIn: "smartHireLoggedIn",
+    };
+
+    function rpToast(msg, duration = 3000) {
+      const el = document.getElementById("rpToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), duration);
+    }
+
+    function setLoading(btnId, on) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const text = btn.querySelector(".btn-text");
+      const spin = btn.querySelector(".btn-spinner");
+      btn.disabled = on;
+      if (text) text.style.opacity = on ? "0.5" : "1";
+      if (spin) spin.style.display = on ? "inline-block" : "none";
+    }
+
+    function rpToggleEye(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn   = document.getElementById(btnId);
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.querySelector(".eye-show").style.display = isHidden ? "none" : "";
+      btn.querySelector(".eye-hide").style.display = isHidden ? "" : "none";
+    }
+
+    function setFeedback(msg, type = "error") {
+      const el = document.getElementById("rpFeedback");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "rp-feedback " + type;
+    }
+
+    /* ── Password strength ───────────────────────────────── */
+    const RULES = {
+      length:  pw => pw.length >= 8,
+      upper:   pw => /[A-Z]/.test(pw),
+      lower:   pw => /[a-z]/.test(pw),
+      number:  pw => /[0-9]/.test(pw),
+      special: pw => /[!@#$%^&*()_+\-=[\]{};:'",<>./?\\|`~]/.test(pw),
+    };
+
+    const STRENGTH_COLORS = {
+      0: "#e2e8f0", 1: "#ef4444", 2: "#f97316", 3: "#eab308", 4: "#22c55e"
+    };
+    const STRENGTH_LABELS = { 0: "", 1: '<span class="weak">Weak</span>', 2: '<span class="fair">Fair</span>', 3: '<span class="good">Good</span>', 4: '<span class="strong">Strong</span>' };
+
+    function handleRpPasswordInput(pw) {
+      const checks = Object.values(RULES).map(fn => fn(pw));
+      const score  = checks.filter(Boolean).length;
+
+      // Requirement items
+      const ids = ["req-length","req-upper","req-lower","req-number","req-special"];
+      const keys = ["length","upper","lower","number","special"];
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("valid", RULES[keys[i]](pw));
+      });
+
+      // Strength bar
+      ["rpSeg1","rpSeg2","rpSeg3","rpSeg4"].forEach((id, i) => {
+        const seg = document.getElementById(id);
+        if (seg) seg.style.background = score > i ? STRENGTH_COLORS[score] : "#e2e8f0";
+      });
+
+      // Label
+      const label = document.getElementById("rpStrengthLabel");
+      if (label) label.innerHTML = score > 0
+        ? "Password strength: " + STRENGTH_LABELS[score]
+        : "Password strength: <span class='weak'>Weak</span>";
+    }
+
+    /* ── Send OTP ────────────────────────────────────────── */
+    async function handleRpSendOtp() {
+      const email = document.getElementById("rpEmail").value.trim();
+      if (!email || !email.includes("@")) {
+        setFeedback("Please enter a valid email address first.");
+        return;
+      }
+
+      setLoading("sendEmailOtpBtn", true);
+      setFeedback("", "");
+
+      try {
+        const res  = await fetch(API_BASE + "/auth/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ identifier: email, purpose: "REGISTER" }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          setFeedback(data.message || "Failed to send verification code.");
+          return;
+        }
+
+        const otpField = document.getElementById("emailOtpField");
+        if (otpField) otpField.classList.add("visible");
+        rpToast("Verification code sent to " + email);
+        setFeedback("Code sent! Check your email.", "success");
+      } catch {
+        setFeedback("Network error. Is the backend running?");
+      } finally {
+        setLoading("sendEmailOtpBtn", false);
+      }
+    }
+
+    /* ── Submit registration ─────────────────────────────── */
+    async function handleRegister(e) {
+      e.preventDefault();
+      setFeedback("", "");
+
+      const name           = document.getElementById("rpName").value.trim();
+      const role           = document.getElementById("rpRole").value;
+      const email          = document.getElementById("rpEmail").value.trim();
+      const emailOtp       = document.getElementById("rpEmailOtp").value.trim();
+      const phone          = document.getElementById("rpPhone").value.trim();
+      const password       = document.getElementById("rpPassword").value;
+      const confirmPw      = document.getElementById("rpConfirmPw").value;
+      const termsChecked   = document.getElementById("rpTerms").checked;
+
+      if (!name)        { setFeedback("Please enter your full name."); return false; }
+      if (!role)        { setFeedback("Please select a role."); return false; }
+      if (!email || !email.includes("@")) { setFeedback("Please enter a valid email address."); return false; }
+
+      const otpFieldVisible = document.getElementById("emailOtpField").classList.contains("visible");
+      if (!otpFieldVisible) { setFeedback("Please click Send Code to verify your email first."); return false; }
+      if (!emailOtp || emailOtp.length !== 6) { setFeedback("Please enter the 6-digit verification code sent to your email."); return false; }
+
+      const checks = Object.entries(RULES).filter(([, fn]) => !fn(password)).map(([k]) => k);
+      if (checks.length > 0) { setFeedback("Password does not meet all requirements."); return false; }
+      if (password !== confirmPw) { setFeedback("Passwords do not match."); return false; }
+      if (!termsChecked) { setFeedback("Please agree to the Terms of Service and Privacy Policy."); return false; }
+
+      setLoading("rpSubmitBtn", true);
+
+      try {
+        // Verify OTP
+        const verifyRes = await fetch(API_BASE + "/auth/verify-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ identifier: email, code: emailOtp, purpose: "REGISTER" }),
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok || !verifyData.success) {
+          setFeedback(verifyData.message || "Invalid or expired verification code.");
+          return false;
+        }
+
+        // Register
+        const res = await fetch(API_BASE + "/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ name, identifier: email, password, confirmPassword: confirmPw, role, phone: phone || undefined }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          setFeedback(data.message || "Registration failed. Please try again.");
+          return false;
+        }
+
+        localStorage.setItem(STORAGE_KEYS.userId,   String(data.user.id));
+        localStorage.setItem(STORAGE_KEYS.username, data.user.name);
+        localStorage.setItem(STORAGE_KEYS.role,     data.user.role.toLowerCase());
+        localStorage.setItem(STORAGE_KEYS.loggedIn, "true");
+
+        rpToast("Welcome to SmartHire AI, " + data.user.name + "!");
+        const map = { CANDIDATE: "candidate.html", RECRUITER: "recruiter.html", ADMIN: "admin.html" };
+        window.location.href = map[data.user.role] || "index.html";
+
+      } catch {
+        setFeedback("Network error. Is the backend running on port 3001?");
+      } finally {
+        setLoading("rpSubmitBtn", false);
+      }
+
+      return false;
+    }
+
+    /* ── Auto-open login on return from Google error ─────── */
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth") === "error") rpToast("Google authentication failed. Please try again.");
+  </script>
+</body>
+</html>

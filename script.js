@@ -217,7 +217,7 @@ function toggleAuthMode(mode) {
     if (pwChecklist) pwChecklist.style.display = "none";
     if (forgotLink)  forgotLink.style.display = "";
     if (submitBtnText) submitBtnText.textContent = "Login & Continue";
-    if (toggleText)  toggleText.innerHTML = 'Don\'t have an account? <a href="#" onclick="toggleAuthMode(\'register\'); return false;">Register</a>';
+    if (toggleText)  toggleText.innerHTML = 'Don\'t have an account? <a href="register.html">Register</a>';
   }
 }
 

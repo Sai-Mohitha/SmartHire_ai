@@ -39,7 +39,7 @@ function injectEnv() {
     transformIndexHtml: { order: "post", handler: (html) => replace(html) },
     closeBundle() {
       const dist = resolve(process.cwd(), "dist");
-      for (const file of ["index.html", "candidate.html", "recruiter.html", "admin.html"]) {
+      for (const file of ["index.html", "register.html", "candidate.html", "recruiter.html", "admin.html"]) {
         const p = resolve(dist, file);
         if (existsSync(p)) writeFileSync(p, replace(readFileSync(p, "utf8")));
       }
@@ -62,6 +62,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index:      "index.html",
+        register:   "register.html",
         candidate:  "candidate.html",
         recruiter:  "recruiter.html",
         admin:      "admin.html"
