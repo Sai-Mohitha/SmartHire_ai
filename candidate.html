@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartHire AI - Candidate Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    window.__ENV = {
+      SUPABASE_URL: "%VITE_SUPABASE_URL%",
+      SUPABASE_KEY: "%VITE_SUPABASE_ANON_KEY%"
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- jsPDF library used to generate a real downloadable PDF report -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="dashboard-page">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">SH</span>
+        <span class="logo-text">SmartHire <strong>AI</strong></span>
+      </a>
+      <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Close sidebar">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="active" onclick="showSection('dashboard', this)">📊 Dashboard</a>
+      <a href="#" onclick="showSection('resume', this)">📄 Upload Resume</a>
+      <a href="#" onclick="showSection('mock', this)">🎯 Mock Interviews</a>
+      <a href="#" onclick="showSection('history', this)">🕘 Interview History</a>
+      <a href="#" onclick="showSection('ai-analysis', this)">🤖 AI Interview Analysis</a>
+      <a href="#" onclick="showSection('analytics', this)">📈 Performance Analytics</a>
+      <a href="#" onclick="showSection('reports', this)">📑 Reports</a>
+      <a href="#" onclick="showSection('progress', this)">🌱 Improvement Progress</a>
+      <a href="#" onclick="showSection('settings', this)">⚙️ Settings</a>
+      <a href="#" onclick="logoutUser()">🚪 Logout</a>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN AREA ============ -->
+  <div class="main-area" id="mainArea">
+    <!-- Top navigation bar -->
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Open sidebar">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title">Candidate Dashboard</div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark / light mode" aria-label="Toggle theme">
+          <span class="theme-icon-light">🌙</span>
+          <span class="theme-icon-dark">☀️</span>
+        </button>
+        <div class="user-chip" id="userChip">👤 Guest</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ====== WELCOME ====== -->
+      <section class="section active" id="dashboard">
+        <div class="welcome-card card">
+          <div>
+            <h1 id="welcomeName">Welcome, Guest 👋</h1>
+            <p>Ready to improve your interview performance?</p>
+          </div>
+          <button class="btn btn-primary" onclick="showSection('mock', document.querySelector('.sidebar-nav a:nth-child(3)'))">Start Mock Interview</button>
+        </div>
+
+        <!-- ====== STATISTICS CARDS ====== -->
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <div class="stat-icon">🎯</div>
+            <div><div class="stat-value">12</div><div class="stat-label">Interviews Completed</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">⭐</div>
+            <div><div class="stat-value">78%</div><div class="stat-label">Average Score</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">📈</div>
+            <div><div class="stat-value">8</div><div class="stat-label">Skills Improved</div></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">🔥</div>
+            <div><div class="stat-value">5 Days</div><div class="stat-label">Current Streak</div></div>
+          </div>
+        </div>
+
+        <!-- ====== PERFORMANCE ====== -->
+        <div class="card">
+          <h2 class="card-title">Performance Overview</h2>
+          <div class="progress-list" id="perfBars">
+            <!-- Filled by script.js -->
+          </div>
+        </div>
+
+        <!-- ====== RECENT INTERVIEWS ====== -->
+        <div class="card">
+          <h2 class="card-title">Recent Interviews</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Interview</th><th>Date</th><th>Score</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="recentInterviews">
+                <!-- Filled by script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ====== DOWNLOAD REPORT ====== -->
+        <div class="card action-card">
+          <div>
+            <h2 class="card-title">Download Report</h2>
+            <p>Export a demo summary of your interview performance.</p>
+          </div>
+          <button class="btn btn-primary" onclick="downloadReport()">⬇️ Download Report</button>
+        </div>
+      </section>
+
+      <!-- ====== UPLOAD RESUME ====== -->
+      <section class="section" id="resume">
+        <h1 class="section-title">Upload Resume</h1>
+        <div class="card upload-card">
+          <label for="resumeInput" class="upload-area">
+            <div class="upload-icon">📄</div>
+            <p><strong>Click to select your resume</strong></p>
+            <p class="upload-hint">PDF or DOCX, up to 5MB</p>
+          </label>
+          <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" hidden onchange="handleResumeUpload(event)" />
+          <p class="upload-feedback" id="resumeFeedback"></p>
+        </div>
+      </section>
+
+      <!-- ====== MOCK INTERVIEWS ====== -->
+      <section class="section" id="mock">
+        <h1 class="section-title">Mock Interviews</h1>
+        <div class="card-grid">
+          <div class="card mock-card">
+            <div class="feature-icon">🐍</div>
+            <h3>Python Developer</h3>
+            <p>Technical + problem solving, 30 mins.</p>
+            <button class="btn btn-primary" onclick="startMockInterview('Python Developer')">Start Now</button>
+          </div>
+          <div class="card mock-card">
+            <div class="feature-icon">💻</div>
+            <h3>Full Stack Developer</h3>
+            <p>Frontend + backend + system design, 45 mins.</p>
+            <button class="btn btn-primary" onclick="startMockInterview('Full Stack Developer')">Start Now</button>
+          </div>
+          <div class="card mock-card">
+            <div class="feature-icon">📊</div>
+            <h3>Data Analyst</h3>
+            <p>SQL + statistics + case study, 30 mins.</p>
+            <button class="btn btn-primary" onclick="startMockInterview('Data Analyst')">Start Now</button>
+          </div>
+        </div>
+        <div class="card">
+          <p class="mock-feedback" id="mockFeedback"></p>
+        </div>
+      </section>
+
+      <!-- ====== INTERVIEW HISTORY ====== -->
+      <section class="section" id="history">
+        <h1 class="section-title">Interview History</h1>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Interview</th><th>Date</th><th>Score</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="historyTable">
+                <!-- Filled by script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== AI INTERVIEW ANALYSIS ====== -->
+      <section class="section" id="ai-analysis">
+        <h1 class="section-title">🤖 AI Interview Analysis</h1>
+        <p class="ai-subtitle">AI-generated insights based on your latest mock interview.</p>
+
+        <!-- ---- AI analysis metric cards ---- -->
+        <div class="ai-grid">
+          <!-- Eye Contact -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">👀</span><h3>Eye Contact</h3></div>
+            <div class="ai-progress"><div class="ai-progress-track"><div class="ai-progress-fill" data-value="88"></div></div><span class="ai-progress-val">88%</span></div>
+            <span class="badge badge-success ai-status">Excellent</span>
+            <p class="ai-desc">Maintained good eye contact throughout most of the interview.</p>
+          </div>
+
+          <!-- Communication -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">🎤</span><h3>Communication</h3></div>
+            <div class="ai-progress"><div class="ai-progress-track"><div class="ai-progress-fill" data-value="84"></div></div><span class="ai-progress-val">84%</span></div>
+            <span class="badge badge-success ai-status">Very Good</span>
+            <p class="ai-desc">Speech was clear with good pronunciation and understandable answers.</p>
+          </div>
+
+          <!-- Confidence -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">💪</span><h3>Confidence</h3></div>
+            <div class="ai-progress"><div class="ai-progress-track"><div class="ai-progress-fill" data-value="81"></div></div><span class="ai-progress-val">81%</span></div>
+            <span class="badge badge-warning ai-status">Good</span>
+            <p class="ai-desc">Answered confidently with only minor hesitation.</p>
+          </div>
+
+          <!-- Facial Expressions -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">😊</span><h3>Facial Expressions</h3></div>
+            <div class="ai-progress"><div class="ai-progress-track"><div class="ai-progress-fill" data-value="90"></div></div><span class="ai-progress-val">90%</span></div>
+            <span class="badge badge-success ai-status">Excellent</span>
+            <p class="ai-desc">Natural expressions and positive engagement during the interview.</p>
+          </div>
+
+          <!-- Posture -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">🧍</span><h3>Posture</h3></div>
+            <div class="ai-progress"><div class="ai-progress-track"><div class="ai-progress-fill" data-value="86"></div></div><span class="ai-progress-val">86%</span></div>
+            <span class="badge badge-warning ai-status">Good</span>
+            <p class="ai-desc">Maintained a professional sitting posture.</p>
+          </div>
+
+          <!-- Speaking Pace (status card, no bar) -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">🗣</span><h3>Speaking Pace</h3></div>
+            <span class="ai-pace-val">Normal</span>
+            <p class="ai-desc">Speaking speed was appropriate for interview conversations.</p>
+          </div>
+
+          <!-- Voice Clarity -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">🔊</span><h3>Voice Clarity</h3></div>
+            <div class="ai-progress"><div class="ai-progress-track"><div class="ai-progress-fill" data-value="89"></div></div><span class="ai-progress-val">89%</span></div>
+            <span class="badge badge-success ai-status">Excellent</span>
+            <p class="ai-desc">Voice was clear and easy to understand.</p>
+          </div>
+
+          <!-- Overall AI Score (circular) -->
+          <div class="card ai-card ai-score-card">
+            <div class="ai-card-head"><span class="ai-emoji">⭐</span><h3>Overall AI Interview Score</h3></div>
+            <div class="ai-score-ring" style="--score: 86;">
+              <svg viewBox="0 0 120 120"><circle class="ai-ring-bg" cx="60" cy="60" r="52"/><circle class="ai-ring-fill" cx="60" cy="60" r="52"/></svg>
+              <div class="ai-score-num"><strong>86</strong><span>/ 100</span></div>
+            </div>
+            <span class="badge badge-success ai-status">Excellent Performance</span>
+            <p class="ai-desc">You demonstrated strong communication and professional behaviour during the interview.</p>
+          </div>
+        </div>
+
+        <!-- ---- AI Suggestions + Strengths + Emotions ---- -->
+        <div class="ai-grid ai-grid-wide">
+          <!-- AI Suggestions -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">💡</span><h3>AI Suggestions</h3></div>
+            <ul class="ai-suggestions">
+              <li>Maintain eye contact with the camera while speaking.</li>
+              <li>Reduce filler words like "um" and "uh".</li>
+              <li>Continue speaking confidently.</li>
+              <li>Keep smiling naturally.</li>
+              <li>Practice behavioural interview questions.</li>
+            </ul>
+          </div>
+
+          <!-- Strengths -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">🏆</span><h3>Your Strengths</h3></div>
+            <div class="ai-chips">
+              <span class="ai-chip">Technical Knowledge</span>
+              <span class="ai-chip">Problem Solving</span>
+              <span class="ai-chip">Confidence</span>
+              <span class="ai-chip">Communication</span>
+              <span class="ai-chip">Professional Behaviour</span>
+              <span class="ai-chip">Quick Learning</span>
+            </div>
+          </div>
+
+          <!-- Emotion Summary -->
+          <div class="card ai-card">
+            <div class="ai-card-head"><span class="ai-emoji">🎭</span><h3>Interview Emotion Summary</h3></div>
+            <div class="ai-emotions">
+              <div class="ai-emotion">
+                <div class="ai-emo-head"><span>😊 Positive</span><strong>72%</strong></div>
+                <div class="ai-progress-track"><div class="ai-progress-fill ai-fill-positive" data-value="72"></div></div>
+              </div>
+              <div class="ai-emotion">
+                <div class="ai-emo-head"><span>😐 Neutral</span><strong>22%</strong></div>
+                <div class="ai-progress-track"><div class="ai-progress-fill ai-fill-neutral" data-value="22"></div></div>
+              </div>
+              <div class="ai-emotion">
+                <div class="ai-emo-head"><span>😟 Nervous</span><strong>6%</strong></div>
+                <div class="ai-progress-track"><div class="ai-progress-fill ai-fill-nervous" data-value="6"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---- Interview Summary ---- -->
+        <div class="card ai-card ai-summary-card">
+          <div class="ai-card-head"><span class="ai-emoji">📝</span><h3>Interview Summary</h3></div>
+          <p class="ai-summary-text">Based on your latest mock interview, you performed well in communication, eye contact, confidence, and technical explanations. Continue practising behavioural questions and reduce filler words to further improve your interview performance.</p>
+        </div>
+      </section>
+
+      <!-- ====== PERFORMANCE ANALYTICS (Donut Chart) ====== -->
+      <section class="section" id="analytics">
+        <h1 class="section-title">Performance Analytics</h1>
+        <div class="card chart-card">
+          <h2 class="card-title">Skill Proficiency Breakdown</h2>
+          <p class="chart-subtitle">Current skill levels across four core competencies</p>
+          <div class="chart-layout">
+            <!-- Donut chart rendered by script.js as inline SVG -->
+            <div class="chart-canvas" id="donutChart"></div>
+            <!-- Legend with skill names + percentages -->
+            <div class="chart-legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== REPORTS ====== -->
+      <section class="section" id="reports">
+        <h1 class="section-title">Reports</h1>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Report</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>Python Developer Interview Report</td><td>2026-07-20</td><td><span class="badge badge-success">Ready</span></td><td><button class="btn btn-small" onclick="downloadReport()">Download</button></td></tr>
+                <tr><td>Full Stack Developer Report</td><td>2026-07-18</td><td><span class="badge badge-success">Ready</span></td><td><button class="btn btn-small" onclick="downloadReport()">Download</button></td></tr>
+                <tr><td>Data Analyst Report</td><td>2026-07-15</td><td><span class="badge badge-warning">Processing</span></td><td><button class="btn btn-small" disabled>—</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== IMPROVEMENT PROGRESS (Line Chart) ====== -->
+      <section class="section" id="progress">
+        <h1 class="section-title">Improvement Progress</h1>
+        <div class="card chart-card">
+          <h2 class="card-title">Score Improvement Over Time</h2>
+          <p class="chart-subtitle">Your mock interview scores from past sessions to current</p>
+          <!-- Line chart rendered by script.js as inline SVG -->
+          <div class="chart-canvas chart-canvas-wide" id="lineChart"></div>
+        </div>
+        <div class="card action-card">
+          <div>
+            <h2 class="card-title">Want a full breakdown?</h2>
+            <p>Download a PDF summary of your interview performance.</p>
+          </div>
+          <button class="btn btn-primary" onclick="downloadReport()">⬇️ Download PDF Report</button>
+        </div>
+      </section>
+
+      <!-- ====== SETTINGS ====== -->
+      <section class="section" id="settings">
+        <h1 class="section-title">Settings</h1>
+        <div class="card settings-card">
+          <label class="toggle-row">
+            <span>📧 Email Notifications</span>
+            <input type="checkbox" checked />
+            <span class="switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span>🔔 Interview Reminders</span>
+            <input type="checkbox" checked />
+            <span class="switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span>🌙 Dark Mode</span>
+            <input type="checkbox" id="settingsThemeToggle" onchange="toggleTheme()" />
+            <span class="switch"></span>
+          </label>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============ AI CHATBOT ASSISTANT WIDGET ============ -->
+  <div class="chat-badge" id="chatBadge">Ask AI</div>
+  <button class="chat-launcher" id="chatLauncher" aria-label="Open AI assistant">
+    <span class="chat-status-dot"></span>
+    <svg class="chat-icon" viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.6 2 11c0 2 .9 3.8 2.5 5.1L4 21l4.4-2.3c1.1.3 2.3.5 3.6.5 5.5 0 10-3.6 10-8s-4.5-8-10-8zm0 14.5c-1.2 0-2.3-.2-3.3-.5l-.3-.1-2.6 1.4.5-2.6-.3-.2C5 14.5 4.5 12.8 4.5 11c0-3 3.4-5.5 7.5-5.5s7.5 2.5 7.5 5.5-3.4 5.5-7.5 5.5z"/></svg>
+    <svg class="chat-close-icon" viewBox="0 0 24 24"><path d="M18.3 5.7L12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+  </button>
+
+  <div class="chat-window" id="chatWindow" role="dialog" aria-label="AI assistant">
+    <div class="chat-header">
+      <div class="chat-header-avatar">🤖</div>
+      <div class="chat-header-info">
+        <strong>Smart Assistant</strong>
+        <span class="chat-header-status">AI Support · Online</span>
+      </div>
+      <button class="chat-close-btn" id="chatCloseBtn" aria-label="Close chat">✕</button>
+    </div>
+
+    <div class="chat-chips" id="chatChips">
+      <button class="chat-chip" data-q="How does this platform work?">How does this platform work?</button>
+      <button class="chat-chip" data-q="What features are included?">What features are included?</button>
+      <button class="chat-chip" data-q="Need help getting started">Need help getting started</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="chat-input-bar">
+      <button class="chat-attach-btn" id="chatAttachBtn" aria-label="Attach file">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.2-1.8 4-4 4s-4-1.8-4-4V8c0-1.4 1.1-2.5 2.5-2.5S13.5 6.6 13.5 8v8.5c0 .6-.4 1-1 1s-1-.4-1-1V9H10v7.5c0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5V8c0-2.2-1.8-4-4-4S7 5.8 7 8v9.5c0 3 2.5 5.5 5.5 5.5s5.5-2.5 5.5-5.5V6h-1.5z"/></svg>
+      </button>
+      <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." autocomplete="off" />
+      <button class="chat-send-btn" id="chatSendBtn" aria-label="Send message">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- ============ END CHATBOT WIDGET ============ -->
+
+  <script src="./script.js"></script>
+</body>
+</html>

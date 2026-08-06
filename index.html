@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartHire AI - AI-Powered Mock Interview Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    window.__ENV = {
+      SUPABASE_URL: "%VITE_SUPABASE_URL%",
+      SUPABASE_KEY: "%VITE_SUPABASE_ANON_KEY%"
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body class="landing-page">
+
+  <!-- ============ HEADER / NAVBAR ============ -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#home" class="logo">
+        <span class="logo-mark">SH</span>
+        <span class="logo-text">SmartHire <strong>AI</strong></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark / light mode" aria-label="Toggle theme">
+          <span class="theme-icon-light">🌙</span>
+          <span class="theme-icon-dark">☀️</span>
+        </button>
+        <button class="btn btn-primary" onclick="openLoginModal()">Login</button>
+        <button class="btn btn-ghost" onclick="openLoginModal()">Get Started</button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HERO SECTION ============ -->
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="hero-badge">AI-Powered Interview Platform</span>
+        <h1>Hire Smarter.<br />Interview Better.</h1>
+        <p>
+          SmartHire AI is an AI-powered mock interview and candidate assessment
+          platform that helps candidates improve their interview skills and helps
+          recruiters make better hiring decisions.
+        </p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary btn-lg" onclick="openLoginModal()">Get Started</button>
+          <a href="#features" class="btn btn-outline btn-lg">Explore Platform</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>1,248+</strong><span>Active Users</span></div>
+          <div><strong>10k+</strong><span>Mock Interviews</span></div>
+          <div><strong>96%</strong><span>Satisfaction</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <!-- Floating mini stat cards -->
+        <div class="float-card float-card-1">
+          <span class="fc-icon">🎯</span>
+          <div><strong>92%</strong><span>Match Score</span></div>
+        </div>
+        <div class="float-card float-card-2">
+          <span class="fc-icon">⚡</span>
+          <div><strong>AI</strong><span>Live Feedback</span></div>
+        </div>
+
+        <!-- Main preview card -->
+        <div class="preview-card">
+          <div class="preview-head">
+            <span class="live-dot"></span>
+            <span class="preview-title">Mock Interview</span>
+            <span class="preview-tag">In Progress</span>
+          </div>
+
+          <div class="preview-body">
+            <!-- Score gauge -->
+            <div class="gauge">
+              <svg viewBox="0 0 120 120" class="gauge-svg">
+                <circle cx="60" cy="60" r="50" class="gauge-track" />
+                <circle cx="60" cy="60" r="50" class="gauge-fill" />
+              </svg>
+              <div class="gauge-center">
+                <strong>87</strong>
+                <span>Score</span>
+              </div>
+            </div>
+
+            <!-- Skill bars -->
+            <div class="skill-list">
+              <div class="skill-row">
+                <span>Technical</span>
+                <div class="bar"><i style="width:88%"></i></div>
+              </div>
+              <div class="skill-row">
+                <span>Communication</span>
+                <div class="bar"><i style="width:76%"></i></div>
+              </div>
+              <div class="skill-row">
+                <span>Confidence</span>
+                <div class="bar"><i style="width:92%"></i></div>
+              </div>
+              <div class="skill-row">
+                <span>Problem Solving</span>
+                <div class="bar"><i style="width:81%"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-foot">
+            <span class="pf-label">Question 4 of 8</span>
+            <div class="pf-progress"><i style="width:50%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES SECTION ============ -->
+  <section class="features" id="features">
+    <div class="section-head">
+      <span class="section-tag">Features</span>
+      <h2>Everything you need to ace interviews</h2>
+      <p>Powerful AI-driven tools built for both candidates and recruiters.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="card feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>AI Mock Interviews</h3>
+        <p>Practice realistic interviews with AI-generated questions and instant feedback.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>Resume Analysis</h3>
+        <p>Get instant insights on your resume strength and skill gaps.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Performance Analytics</h3>
+        <p>Visualize your progress with detailed score breakdowns and trends.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>Candidate Assessment</h3>
+        <p>Recruiters evaluate candidates on technical, communication, and behavioural skills.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📑</div>
+        <h3>Smart Reports</h3>
+        <p>Auto-generated interview reports you can download and share.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>Improvement Tracking</h3>
+        <p>Track skill growth over time and keep your streak alive.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="how" id="how">
+    <div class="section-head">
+      <span class="section-tag">How It Works</span>
+      <h2>From signup to success in four steps</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="card step-card">
+        <div class="step-number">1</div>
+        <h3>Create Account</h3>
+        <p>Sign up as a Candidate, Recruiter, or Admin in seconds.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-number">2</div>
+        <h3>Attend Mock Interview</h3>
+        <p>Choose a role and start an AI-driven mock interview session.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-number">3</div>
+        <h3>Get AI-Powered Feedback</h3>
+        <p>Receive instant scores across technical, communication, and confidence.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-number">4</div>
+        <h3>Track Your Improvement</h3>
+        <p>Monitor your streaks and skill growth on your dashboard.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT SECTION ============ -->
+  <section class="about" id="about">
+    <div class="section-head">
+      <span class="section-tag">About</span>
+      <h2>Built to make hiring fair and effective</h2>
+      <p>
+        SmartHire AI was created to bridge the gap between candidates and recruiters.
+        By combining AI-driven mock interviews with structured assessments, we help
+        candidates prepare with confidence and recruiters make data-backed decisions.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT SECTION ============ -->
+  <section class="contact" id="contact">
+    <div class="section-head">
+      <span class="section-tag">Contact</span>
+      <h2>Get in touch with us</h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-item"><span class="ci-icon">✉️</span><div><strong>Email</strong><p>hello@smarthire.ai</p></div></div>
+        <div class="contact-item"><span class="ci-icon">📞</span><div><strong>Phone</strong><p>+91 98765 43210</p></div></div>
+        <div class="contact-item"><span class="ci-icon">📍</span><div><strong>Location</strong><p>Bengaluru, India</p></div></div>
+      </div>
+      <form class="contact-form card" id="contactForm" onsubmit="return handleContactForm(event)">
+        <input type="text" id="contactName" placeholder="Your Name" required />
+        <input type="email" id="contactEmail" placeholder="Your Email" required />
+        <textarea rows="4" id="contactMessage" placeholder="Your Message" required></textarea>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <p class="form-feedback" id="contactFeedback"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <a href="#home" class="logo">
+          <span class="logo-mark">SH</span>
+          <span class="logo-text">SmartHire <strong>AI</strong></span>
+        </a>
+        <p class="footer-text">AI-powered mock interviews and candidate assessments for modern hiring.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#about">About</a>
+      </div>
+      <div>
+        <h4>Features</h4>
+        <a href="#features">AI Mock Interviews</a>
+        <a href="#features">Resume Analysis</a>
+        <a href="#features">Performance Analytics</a>
+        <a href="#features">Smart Reports</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a href="mailto:hello@smarthire.ai">hello@smarthire.ai</a>
+        <a href="tel:+919876543210">+91 98765 43210</a>
+        <p>Bengaluru, India</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 SmartHire AI. Built for Infosys Virtual Internship. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ============ LOGIN / REGISTER MODAL ============ -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal card">
+      <button class="modal-close" onclick="closeLoginModal()" aria-label="Close">✕</button>
+      <h2 id="modalTitle">Welcome to SmartHire AI</h2>
+      <p class="modal-sub" id="modalSub">Enter your details to access your dashboard.</p>
+
+      <!-- ── LOGIN / REGISTER FORM ── -->
+      <form id="loginForm" onsubmit="return handleAuth(event)">
+
+        <!-- Identifier (email or phone) with Send OTP button -->
+        <div class="field-row" id="identifierField">
+          <label for="loginIdentifier">Email or Phone Number</label>
+          <div class="input-with-btn">
+            <input type="text" id="loginIdentifier" placeholder="you@example.com or +91 98765 43210" required />
+            <button type="button" class="btn btn-secondary btn-sm" id="sendOtpBtn" onclick="handleSendOtp(event)">
+              Send OTP
+            </button>
+          </div>
+        </div>
+
+        <!-- OTP input (shown after Send OTP) -->
+        <div class="field-row" id="otpField" style="display:none;">
+          <label for="loginOtp">Enter 6-digit OTP</label>
+          <input type="text" id="loginOtp" maxlength="6" placeholder="123456" inputmode="numeric" />
+        </div>
+
+        <!-- Name (register only) -->
+        <div class="field-row" id="nameField" style="display:none;">
+          <label for="loginName">Name</label>
+          <input type="text" id="loginName" placeholder="e.g. Mohitha" />
+        </div>
+
+        <!-- Password (login + register) -->
+        <div class="field-row" id="passwordField">
+          <label for="loginPassword">Password</label>
+          <div class="input-with-icon">
+            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+            <button type="button" class="toggle-password" id="togglePasswordBtn" onclick="togglePasswordVisibility('loginPassword', 'togglePasswordBtn')" aria-label="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" style="display:none;"><path d="M12 7c2.8 0 5 2.2 5 5 0 .6-.1 1.1-.3 1.6l3 3c1.6-1.3 2.8-2.9 3.3-4.6-1.7-4.4-6-7.5-11-7.5-1.4 0-2.7.3-4 .7l2.2 2.2C10.9 7.1 11.4 7 12 7zM2 4.3l2.7 2.7C3 8.4 1.7 10.1 1 12c1.7 4.4 6 7.5 11 7.5 1.5 0 3-.3 4.3-.8L19 21.3 20.3 20 3.3 3 2 4.3z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Confirm Password (register only) -->
+        <div class="field-row" id="confirmPasswordField" style="display:none;">
+          <label for="loginConfirmPassword">Confirm Password</label>
+          <div class="input-with-icon">
+            <input type="password" id="loginConfirmPassword" placeholder="Re-enter your password" />
+            <button type="button" class="toggle-password" id="toggleConfirmPasswordBtn" onclick="togglePasswordVisibility('loginConfirmPassword', 'toggleConfirmPasswordBtn')" aria-label="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" style="display:none;"><path d="M12 7c2.8 0 5 2.2 5 5 0 .6-.1 1.1-.3 1.6l3 3c1.6-1.3 2.8-2.9 3.3-4.6-1.7-4.4-6-7.5-11-7.5-1.4 0-2.7.3-4 .7l2.2 2.2C10.9 7.1 11.4 7 12 7zM2 4.3l2.7 2.7C3 8.4 1.7 10.1 1 12c1.7 4.4 6 7.5 11 7.5 1.5 0 3-.3 4.3-.8L19 21.3 20.3 20 3.3 3 2 4.3z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live password validation checklist (register only) -->
+        <ul class="pw-checklist" id="pwChecklist" style="display:none;">
+          <li data-rule="length">At least 8 characters</li>
+          <li data-rule="upper">One uppercase letter</li>
+          <li data-rule="lower">One lowercase letter</li>
+          <li data-rule="number">One number</li>
+          <li data-rule="special">One special character</li>
+        </ul>
+
+        <!-- Role (register only) -->
+        <div class="field-row" id="roleField" style="display:none;">
+          <label for="loginRole">Role</label>
+          <select id="loginRole">
+            <option value="" disabled selected>Select your role</option>
+            <option value="CANDIDATE">Candidate</option>
+            <option value="RECRUITER">Recruiter</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        </div>
+
+        <p class="form-feedback" id="authFeedback"></p>
+
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">
+          <span class="btn-text">Login & Continue</span>
+          <span class="btn-spinner" style="display:none;"></span>
+        </button>
+
+        <!-- Forgot password link (login mode only) -->
+        <p class="auth-forgot" id="forgotLink" style="text-align:center;">
+          <a href="#" onclick="openForgotPasswordModal(); return false;">Forgot password?</a>
+        </p>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <a href="/api/auth/google" class="btn btn-google btn-block">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+        Continue with Google
+      </a>
+
+      <p class="auth-toggle" id="authToggleText">
+        Don't have an account? <a href="#" onclick="toggleAuthMode('register'); return false;">Register</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ FORGOT PASSWORD MODAL ============ -->
+  <div class="modal-overlay" id="forgotPasswordModal">
+    <div class="modal card">
+      <button class="modal-close" onclick="closeForgotPasswordModal()" aria-label="Close">✕</button>
+      <h2>Reset Your Password</h2>
+      <p class="modal-sub">Enter your email or phone to receive a verification code.</p>
+
+      <!-- Step 1: Identifier + Send OTP -->
+      <form id="forgotStep1" onsubmit="return handleForgotSendOtp(event)">
+        <label for="forgotIdentifier">Email or Phone Number</label>
+        <div class="input-with-btn">
+          <input type="text" id="forgotIdentifier" placeholder="you@example.com or +91 98765 43210" required />
+          <button type="submit" class="btn btn-secondary btn-sm" id="forgotSendOtpBtn">
+            <span class="btn-text">Send Code</span>
+            <span class="btn-spinner" style="display:none;"></span>
+          </button>
+        </div>
+        <p class="form-feedback" id="forgotFeedback"></p>
+      </form>
+
+      <!-- Step 2: Verify OTP + New Password -->
+      <form id="forgotStep2" onsubmit="return handleResetPassword(event)" style="display:none;">
+        <label for="forgotOtp">Enter 6-digit OTP</label>
+        <input type="text" id="forgotOtp" maxlength="6" placeholder="123456" inputmode="numeric" />
+
+        <label for="forgotNewPassword">New Password</label>
+        <div class="input-with-icon">
+          <input type="password" id="forgotNewPassword" placeholder="New password" />
+          <button type="button" class="toggle-password" id="toggleForgotPwBtn" onclick="togglePasswordVisibility('forgotNewPassword', 'toggleForgotPwBtn')" aria-label="Show password">
+            <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" style="display:none;"><path d="M12 7c2.8 0 5 2.2 5 5 0 .6-.1 1.1-.3 1.6l3 3c1.6-1.3 2.8-2.9 3.3-4.6-1.7-4.4-6-7.5-11-7.5-1.4 0-2.7.3-4 .7l2.2 2.2C10.9 7.1 11.4 7 12 7zM2 4.3l2.7 2.7C3 8.4 1.7 10.1 1 12c1.7 4.4 6 7.5 11 7.5 1.5 0 3-.3 4.3-.8L19 21.3 20.3 20 3.3 3 2 4.3z"/></svg>
+          </button>
+        </div>
+
+        <label for="forgotConfirmPassword">Confirm New Password</label>
+        <input type="password" id="forgotConfirmPassword" placeholder="Re-enter new password" />
+
+        <p class="form-feedback" id="forgotFeedback2"></p>
+
+        <button type="submit" class="btn btn-primary btn-block" id="resetPasswordBtn">
+          <span class="btn-text">Reset Password</span>
+          <span class="btn-spinner" style="display:none;"></span>
+        </button>
+      </form>
+
+      <p class="auth-toggle" style="text-align:center;">
+        <a href="#" onclick="closeForgotPasswordModal(); openLoginModal(); return false;">Back to Login</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ AI CHATBOT ASSISTANT WIDGET ============ -->
+  <div class="chat-badge" id="chatBadge">Ask AI</div>
+  <button class="chat-launcher" id="chatLauncher" aria-label="Open AI assistant">
+    <span class="chat-status-dot"></span>
+    <svg class="chat-icon" viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.6 2 11c0 2 .9 3.8 2.5 5.1L4 21l4.4-2.3c1.1.3 2.3.5 3.6.5 5.5 0 10-3.6 10-8s-4.5-8-10-8zm0 14.5c-1.2 0-2.3-.2-3.3-.5l-.3-.1-2.6 1.4.5-2.6-.3-.2C5 14.5 4.5 12.8 4.5 11c0-3 3.4-5.5 7.5-5.5s7.5 2.5 7.5 5.5-3.4 5.5-7.5 5.5z"/></svg>
+    <svg class="chat-close-icon" viewBox="0 0 24 24"><path d="M18.3 5.7L12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+  </button>
+
+  <div class="chat-window" id="chatWindow" role="dialog" aria-label="AI assistant">
+    <div class="chat-header">
+      <div class="chat-header-avatar">🤖</div>
+      <div class="chat-header-info">
+        <strong>Smart Assistant</strong>
+        <span class="chat-header-status">AI Support · Online</span>
+      </div>
+      <button class="chat-close-btn" id="chatCloseBtn" aria-label="Close chat">✕</button>
+    </div>
+
+    <div class="chat-chips" id="chatChips">
+      <button class="chat-chip" data-q="How does this platform work?">How does this platform work?</button>
+      <button class="chat-chip" data-q="What features are included?">What features are included?</button>
+      <button class="chat-chip" data-q="Need help getting started">Need help getting started</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="chat-input-bar">
+      <button class="chat-attach-btn" id="chatAttachBtn" aria-label="Attach file">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.2-1.8 4-4 4s-4-1.8-4-4V8c0-1.4 1.1-2.5 2.5-2.5S13.5 6.6 13.5 8v8.5c0 .6-.4 1-1 1s-1-.4-1-1V9H10v7.5c0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5V8c0-2.2-1.8-4-4-4S7 5.8 7 8v9.5c0 3 2.5 5.5 5.5 5.5s5.5-2.5 5.5-5.5V6h-1.5z"/></svg>
+      </button>
+      <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." autocomplete="off" />
+      <button class="chat-send-btn" id="chatSendBtn" aria-label="Send message">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- ============ END CHATBOT WIDGET ============ -->
+
+  <script src="./script.js"></script>
+</body>
+</html>
